@@ -1,0 +1,29 @@
+[package]
+name = "meihualu"
+version = "0.1.0"
+edition = "2021"
+description = "台灣梅花鹿 (meihualu) — PostgreSQL event funnel (windowFunnel), sessionization & path-transition extension in Rust (pgrx)"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "pgrx_embed_meihualu"
+path = "./src/bin/pgrx_embed.rs"
+
+[features]
+default = ["pg19"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
+pg_test = []
+
+[dependencies]
+pgrx = "=0.19.5"
+
+[dev-dependencies]
+pgrx-tests = "=0.19.5"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

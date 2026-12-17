@@ -1,0 +1,6 @@
+comment = 'meihualu (台灣梅花鹿): PostgreSQL event funnel (windowFunnel), sessionization & path-transition extension'
+default_version = '@CARGO_VERSION@'
+module_pathname = '$libdir/meihualu'
+relocatable = false
+superuser = true
+trusted = true
