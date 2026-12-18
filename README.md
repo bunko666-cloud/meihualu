@@ -86,6 +86,31 @@ SELECT meihualu_path_transitions(
 ); -- {"view -> cart"}
 ```
 
+## Changes in 0.1.1
+
+All 14 functions keep the same names and signatures. Upgrade from 0.1.0: install the 0.1.1 library, then run
+`ALTER EXTENSION meihualu UPDATE TO '0.1.1';` (script `meihualu--0.1.0--0.1.1.sql`).
+
+1. **`infinity` / `-infinity` timestamps are rejected.** Every function that takes a `timestamptz[]` argument
+   (13 functions; `meihualu_funnel_counts` takes no timestamps) raises SQLSTATE `22008` (datetime_field_overflow),
+   for example `meihualu_session_count: infinite timestamp is not supported (argument "ts")`, with the DETAIL
+   `Remove 'infinity' or '-infinity' from the timestamp array.` - the same pattern as lanque 0.1.1.
+   In 0.1.0 these values became the extreme int64 values and timestamp differences overflowed, e.g.
+   `meihualu_session_durations(ARRAY['-infinity','infinity']::timestamptz[], 30)` returned `{-1e-06}`.
+   `tstzrange` results of `meihualu_session_bounds` are unchanged for finite inputs.
+2. **Result-size limits.** `meihualu_funnel_counts(max_steps, ...)` with `max_steps > 10000000` raises SQLSTATE `54000`
+   (`meihualu_funnel_counts: max_steps 2147483647 is too large (limit 10000000)`) instead of aborting the backend
+   (0.1.0: `memory allocation of 17179869176 bytes failed`). `meihualu_retention(..., num_buckets)` uses the same limit:
+   `num_buckets > 10000000` raises `54000` (checked after the existing rules that return an empty array for invalid
+   `bucket_secs` or `num_buckets <= 0`). Other allocations depend only on the length of the input arrays.
+3. **NULL arguments of the non-STRICT functions.** `meihualu_path_transitions` and `meihualu_sequence_match` now raise
+   SQLSTATE `22004` (null_value_not_allowed) with the message `<function>: argument "<param>" must not be NULL`
+   (same style as lanque 0.1.2), instead of the pgrx-style XX000 `0 was null` / `argument 3 must not be null`.
+   STRICT functions still return NULL for NULL arguments. NULL arguments are checked before infinity.
+
+Regression script: `examples/regression_0.1.1.sql`. The pure SQL/PL/pgSQL edition
+[meihualu_portable 0.1.1](https://github.com/bunko666-cloud/meihualu_portable) has the same behaviour.
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).

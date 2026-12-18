@@ -1,0 +1,11 @@
+-- meihualu 0.1.0 -> 0.1.1
+-- No SQL objects change in this release: all 14 functions keep the same names and signatures.
+-- The changes are entirely in the shared library:
+--   1. +/-infinity values in timestamptz[] arguments are rejected with SQLSTATE 22008 (datetime_field_overflow).
+--   2. meihualu_funnel_counts max_steps > 10000000 and meihualu_retention num_buckets > 10000000 are
+--      rejected with SQLSTATE 54000 (program_limit_exceeded) instead of risking a backend abort.
+--   3. NULL arguments of the non-STRICT functions meihualu_path_transitions / meihualu_sequence_match raise
+--      SQLSTATE 22004 (null_value_not_allowed) with the message <function_name>: argument "<param>" must not be NULL.
+-- Installing the 0.1.1 library and running ALTER EXTENSION meihualu UPDATE TO '0.1.1' is enough.
+-- complain if script is run standalone outside ALTER EXTENSION
+\echo Use "ALTER EXTENSION meihualu UPDATE TO '0.1.1'" to load this file. \quit

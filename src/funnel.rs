@@ -210,6 +210,16 @@ pub fn retention(
     if num_buckets <= 0 || bucket_secs <= 0.0 || !bucket_secs.is_finite() {
         return Vec::new();
     }
+    if num_buckets > crate::MAX_RESULT_ARRAY_LEN {
+        pgrx::ereport!(
+            pgrx::PgLogLevel::ERROR,
+            pgrx::PgSqlErrorCode::ERRCODE_PROGRAM_LIMIT_EXCEEDED,
+            format!(
+                "meihualu_retention: num_buckets {num_buckets} is too large (limit {})",
+                crate::MAX_RESULT_ARRAY_LEN
+            )
+        );
+    }
     let n = num_buckets as usize;
     let bucket_us = (bucket_secs * 1_000_000.0).round() as i64;
     if bucket_us <= 0 {
